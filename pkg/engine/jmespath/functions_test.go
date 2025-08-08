@@ -1769,3 +1769,27 @@ func Test_MD5(t *testing.T) {
 	assert.Assert(t, ok)
 	assert.Equal(t, str, "def42e1abd2462df1f9f0a4b3d488221")
 }
+
+func Test_UrlEncode(t *testing.T) {
+	jp, err := jmespathInterface.Query("url_encode('my/cool+blog&about,stuff')")
+	assert.NilError(t, err)
+
+	result, err := jp.Search("")
+	assert.NilError(t, err)
+
+	str, ok := result.(string)
+	assert.Assert(t, ok)
+	assert.Equal(t, str, "my%2Fcool%2Bblog%26about%2Cstuff")
+}
+
+func Test_UrlDecode(t *testing.T) {
+	jp, err := jmespathInterface.Query("url_decode('my%2Fcool%2Bblog%26about%2Cstuff')")
+	assert.NilError(t, err)
+
+	result, err := jp.Search("")
+	assert.NilError(t, err)
+
+	str, ok := result.(string)
+	assert.Assert(t, ok)
+	assert.Equal(t, str, "my/cool+blog&about,stuff")
+}

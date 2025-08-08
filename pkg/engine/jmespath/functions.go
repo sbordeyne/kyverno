@@ -83,6 +83,8 @@ var (
 	SHA256                 = "sha256"
 	SHA1                   = "sha1"
 	MD5                    = "md5"
+	urlEncode              = "url_encode"
+	urlDecode              = "url_decode"
 )
 
 func GetFunctions(configuration config.Configuration) []FunctionEntry {
@@ -630,6 +632,26 @@ func GetFunctions(configuration config.Configuration) []FunctionEntry {
 		},
 		ReturnType: []jpType{jpString},
 		Note:       "generates an MD5 hash",
+	}, {
+		FunctionEntry: gojmespath.FunctionEntry{
+			Name: urlEncode,
+			Arguments: []argSpec{
+				{Types: []jpType{jpString}},
+			},
+			Handler: jpUrlEncode,
+		},
+		ReturnType: []jpType{jpString},
+		Note:       "encode a string into an URL",
+	}, {
+		FunctionEntry: gojmespath.FunctionEntry{
+			Name: urlDecode,
+			Arguments: []argSpec{
+				{Types: []jpType{jpString}},
+			},
+			Handler: jpUrlDecode,
+		},
+		ReturnType: []jpType{jpString},
+		Note:       "decode an url-encoded string into an UTF-8 string",
 	}}
 }
 
@@ -1342,4 +1364,22 @@ func jpMd5(arguments []any) (any, error) {
 	}
 	hashedBytes := hasher.Sum(nil)
 	return hex.EncodeToString(hashedBytes), nil
+}
+
+func jpUrlEncode(arguments []any) (any, error) {
+	var err error
+	str, err := validateArg("", arguments, 0, reflect.String)
+	if err != nil {
+		return nil, err
+	}
+	return url.QueryEscape(str.String()), nil
+}
+
+func jpUrlDecode(arguments []any) (any, error) {
+	var err error
+	str, err := validateArg("", arguments, 0, reflect.String)
+	if err != nil {
+		return nil, err
+	}
+	return url.QueryUnescape(str.String())
 }
